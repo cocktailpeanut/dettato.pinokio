@@ -31,6 +31,7 @@
   --track-b: #44735d;
   --track-c: #526e9f;
   --track-d: #926a35;
+  --original: #8a6400;
   --rail-width: clamp(218px, 21vw, 276px);
   --key-width: 76px;
 }
@@ -60,6 +61,7 @@
   --track-b: #92bb9e;
   --track-c: #93acd6;
   --track-d: #d9b585;
+  --original: #f5c842;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -314,3 +316,6 @@ h3, p, ul { margin: 0; }
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
   font: inherit; font-size: 14px; color: var(--ink); background: var(--rail);
 }
+/* Once a track's instrument is swapped, its original stays marked in yellow. */
+.original-note { display: block; margin-top: 3px; color: var(--original); font-size: 11px; line-height: 1.25; }
+.instrument-picker select option.original-option { color: var(--original); font-weight: 650; }

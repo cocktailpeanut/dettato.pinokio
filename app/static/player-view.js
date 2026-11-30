@@ -46,6 +46,7 @@ function timeLabel(seconds, decimals = 0) {
 
 // The track name doubles as an instrument menu: a transparent native <select>
 // sits over the label, so the browser supplies the list, keyboard and screen reader support.
+// Every track builds its own menu, so only that track's original instrument gets the star.
 function makeInstrumentPicker(track, name, onChange) {
   const original = track.program;
   const picker = element("label", "instrument-picker");
@@ -55,6 +56,9 @@ function makeInstrumentPicker(track, name, onChange) {
   const select = element("select");
   select.setAttribute("aria-label", "Instrument for " + name);
   picker.title = "Change instrument";
+  const note = element("span", "original-note", "Original: " + name);
+  note.hidden = true;
+  let originalOption;
   for (const [index, [family, names]] of families.entries()) {
     const group = element("optgroup");
     group.label = family;
@@ -62,6 +66,7 @@ function makeInstrumentPicker(track, name, onChange) {
       const program = index * 8 + offset;
       const option = element("option", "", instrument + (program === original ? " · original" : ""));
       option.value = String(program);
+      if (program === original) originalOption = option;
       group.append(option);
     }
     select.append(group);
@@ -70,11 +75,15 @@ function makeInstrumentPicker(track, name, onChange) {
   select.addEventListener("change", () => {
     const program = Number(select.value);
     label.textContent = program === original ? name : programNames[program];
-    picker.classList.toggle("changed", program !== original);
+    const changed = program !== original;
+    picker.classList.toggle("changed", changed);
+    note.hidden = !changed;
+    originalOption.classList.toggle("original-option", changed);
+    originalOption.textContent = (changed ? "★ " : "") + programNames[original] + " · original";
     onChange(program);
   });
   picker.append(label, chevron, select);
-  return picker;
+  return {picker, note};
 }
 
 const intervals = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600, 43200, 86400];
@@ -268,15 +277,18 @@ export function mountPlayer(song, {onInstrumentChange} = {}) {
     const count = track.notes.length;
     const noun = track.isDrum ? "hit" : "note";
     const title = element("h3");
+    info.append(title);
     if (track.isDrum) {
       title.textContent = name;
     } else {
-      title.append(makeInstrumentPicker(track, name, program => {
+      const {picker, note} = makeInstrumentPicker(track, name, program => {
         transport.setProgram(index, program);
         onInstrumentChange?.(index, program);
-      }));
+      });
+      title.append(picker);
+      info.append(note);
     }
-    info.append(title, element("span", "note-count", count.toLocaleString() + " " + noun + (count === 1 ? "" : "s")));
+    info.append(element("span", "note-count", count.toLocaleString() + " " + noun + (count === 1 ? "" : "s")));
     const head = element("div", "lane-head");
     const actions = element("div", "lane-actions");
     const lane = {row, mute:false, solo:false};
