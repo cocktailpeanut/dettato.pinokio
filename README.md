@@ -12,7 +12,8 @@ The launcher has install paths for macOS, Windows, and Linux. A clean install an
 2. Click **Start**, then **Open Web UI**. Drop one audio or video file onto the timeline, or click **Open** in the toolbar.
 3. The timeline confirms your filename. Click **Transcribe** below it or press **Enter** to start. The current stage and elapsed time appear in the same spot. During **Finding notes**, the progress bar counts completed sections of the recording. Later stages identify instruments and, when applicable, detect drums.
 4. Click **Play** to hear the transcription. Each instrument has its own row. Melodic bars show pitch and duration, and drum hits are grouped by sound. Click the time ruler or a track to seek. Use **Solo** or **Mute** in the track’s left-hand controls to change what you hear.
-5. Click **Export MIDI** in the toolbar to save the full transcription for your music software. Playback uses the notes in that same file. Mute and Solo apply only to the preview.
+5. To hear a track with another instrument, hover its name and click it. A menu lists all 128 General MIDI instruments, grouped by family. The instrument Dettato detected is marked “original”. The new instrument plays straight away, even during playback. Drum tracks keep their kit.
+6. Click **Export MIDI** in the toolbar to save the full transcription for your music software. Playback uses the notes in that same file. The exported file uses the instruments you picked, and each changed track is renamed after its new instrument. Mute and Solo apply only to the preview.
 
 Supported audio formats include WAV, MP3, FLAC, OGG, M4A, AIFF, AIF, and Opus. You can also upload **MP4, MOV, MKV, and WebM** videos. Dettato extracts the default audio track, or the first audio track when the video has no default. Drum detection runs when the selected audio was recorded at 40 kHz or higher.
 

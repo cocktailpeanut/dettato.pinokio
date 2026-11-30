@@ -1,4 +1,5 @@
 import {MidiTransport} from "./midi-audio.js";
+import {families, programNames} from "./gm-instruments.js";
 
 const drumNames = [
   "Acoustic kick", "Kick", "Side stick", "Acoustic snare", "Hand clap", "Electric snare",
@@ -41,6 +42,39 @@ function timeLabel(seconds, decimals = 0) {
     : String(minutes);
   const time = prefix + ":" + String(whole % 60).padStart(2, "0");
   return decimals ? time + "." + String(units % scale).padStart(decimals, "0") : time;
+}
+
+// The track name doubles as an instrument menu: a transparent native <select>
+// sits over the label, so the browser supplies the list, keyboard and screen reader support.
+function makeInstrumentPicker(track, name, onChange) {
+  const original = track.program;
+  const picker = element("label", "instrument-picker");
+  const label = element("span", "instrument-name", name);
+  const chevron = element("span", "instrument-chevron");
+  chevron.setAttribute("aria-hidden", "true");
+  const select = element("select");
+  select.setAttribute("aria-label", "Instrument for " + name);
+  picker.title = "Change instrument";
+  for (const [index, [family, names]] of families.entries()) {
+    const group = element("optgroup");
+    group.label = family;
+    for (const [offset, instrument] of names.entries()) {
+      const program = index * 8 + offset;
+      const option = element("option", "", instrument + (program === original ? " · original" : ""));
+      option.value = String(program);
+      group.append(option);
+    }
+    select.append(group);
+  }
+  select.value = String(original);
+  select.addEventListener("change", () => {
+    const program = Number(select.value);
+    label.textContent = program === original ? name : programNames[program];
+    picker.classList.toggle("changed", program !== original);
+    onChange(program);
+  });
+  picker.append(label, chevron, select);
+  return picker;
 }
 
 const intervals = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600, 43200, 86400];
@@ -137,7 +171,7 @@ function makeRoll(track, duration) {
   return {roll, canvas, draw};
 }
 
-export function mountPlayer(song) {
+export function mountPlayer(song, {onInstrumentChange} = {}) {
   const duration = song.duration;
   if (!Number.isFinite(duration) || duration <= 0) throw new Error("No playable MIDI duration");
   const transport = new MidiTransport(song);
@@ -233,7 +267,16 @@ export function mountPlayer(song) {
     const info = element("div", "lane-info");
     const count = track.notes.length;
     const noun = track.isDrum ? "hit" : "note";
-    info.append(element("h3", "", name), element("span", "note-count", count.toLocaleString() + " " + noun + (count === 1 ? "" : "s")));
+    const title = element("h3");
+    if (track.isDrum) {
+      title.textContent = name;
+    } else {
+      title.append(makeInstrumentPicker(track, name, program => {
+        transport.setProgram(index, program);
+        onInstrumentChange?.(index, program);
+      }));
+    }
+    info.append(title, element("span", "note-count", count.toLocaleString() + " " + noun + (count === 1 ? "" : "s")));
     const head = element("div", "lane-head");
     const actions = element("div", "lane-actions");
     const lane = {row, mute:false, solo:false};

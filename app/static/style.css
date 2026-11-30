@@ -294,3 +294,23 @@ h3, p, ul { margin: 0; }
   .theme-picker { border: 0; padding: 0; }
   .theme-picker button { width: 24px; }
 }
+/* Instrument menu on a track name: looks like the heading until hovered or focused. */
+.instrument-picker {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  margin: -2px -5px; padding: 2px 5px; border-radius: 4px; cursor: pointer;
+}
+.instrument-picker:hover, .instrument-picker:focus-within { background: var(--hover); }
+.instrument-picker:has(select:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.instrument-name { min-width: 0; }
+.instrument-picker.changed .instrument-name { color: var(--track-color); }
+.instrument-chevron {
+  flex: none; width: 6px; height: 6px; margin-top: -3px;
+  border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  opacity: 0; transition: opacity .12s;
+}
+.instrument-picker:hover .instrument-chevron, .instrument-picker:focus-within .instrument-chevron { opacity: 1; }
+@media (hover: none) { .instrument-chevron { opacity: 1; } }
+.instrument-picker select {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--rail);
+}

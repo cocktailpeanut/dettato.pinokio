@@ -124,6 +124,12 @@ export class MidiTransport {
     this.node?.port.postMessage({ type: "audible", enabled: this.enabled });
   }
 
+  setProgram(index, program) {
+    // Later loads read the song, so an instrument picked before the first Play still applies.
+    this.song.tracks[index].program = program;
+    this.node?.port.postMessage({ type: "program", channel: index, program });
+  }
+
   dispose() {
     if (this.abort.signal.aborted) return;
     this.pause();

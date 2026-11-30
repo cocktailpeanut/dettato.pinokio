@@ -36,6 +36,9 @@ class DettatoMidi extends AudioWorkletProcessor {
       } else if (data.type === "pause") {
         this.playing = false;
         this.synth?.stopAll(true);
+      } else if (data.type === "program" && this.synth) {
+        // Sounding notes keep their old voice; the next notes use the new instrument.
+        this.synth.programChange(data.channel, data.program);
       } else if (data.type === "audible" && this.synth) {
         data.enabled.forEach((enabled, channel) => {
           if (this.playing && enabled !== this.enabled[channel]) {
