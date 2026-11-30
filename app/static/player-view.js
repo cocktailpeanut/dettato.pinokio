@@ -369,6 +369,7 @@ export function mountPlayer(song, {onInstrumentChange} = {}) {
       }
     }
   }, options);
+  transport.onstatechange = updateFrame;
   slider.addEventListener("input", () => seek(slider.valueAsNumber), options);
   slider.addEventListener("keydown", seekWithKeys, options);
   updateFrame();

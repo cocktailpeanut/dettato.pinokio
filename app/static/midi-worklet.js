@@ -38,7 +38,23 @@ class DettatoMidi extends AudioWorkletProcessor {
         this.synth?.stopAll(true);
       } else if (data.type === "program" && this.synth) {
         // Sounding notes keep their old voice; the next notes use the new instrument.
+        this.tracks[data.channel].program = data.program;
         this.synth.programChange(data.channel, data.program);
+      } else if (data.type === "font" && this.synth) {
+        // The old bank stays in place if the new one cannot be read.
+        try {
+          const bank = SoundBankLoader.fromArrayBuffer(data.font);
+          this.synth.stopAll(true);
+          this.synth.soundBankManager.addSoundBank(bank, "General MIDI");
+          this.tracks.forEach(({ isDrum, program }, channel) => {
+            this.synth.midiChannels[channel].setDrums(isDrum);
+            this.synth.programChange(channel, program);
+          });
+          this.port.postMessage({ type: "font-ready", request: data.request });
+        } catch (error) {
+          this.port.postMessage({ type: "font-error", request: data.request,
+            message: "This soundfont could not be loaded. " + (error.message || error) });
+        }
       } else if (data.type === "audible" && this.synth) {
         data.enabled.forEach((enabled, channel) => {
           if (this.playing && enabled !== this.enabled[channel]) {
@@ -72,7 +88,7 @@ class DettatoMidi extends AudioWorkletProcessor {
         this.events.push({ time: note.start, channel, pitch: note.pitch, velocity: note.velocity });
         this.events.push({ time: note.end, channel, pitch: note.pitch, velocity: 0 });
       });
-      return { notes, latestEnd };
+      return { notes, latestEnd, isDrum: track.isDrum, program: track.program };
     });
     this.events.sort((a, b) => a.time - b.time || Number(a.velocity > 0) - Number(b.velocity > 0));
     this.enabled = this.tracks.map(() => true);
