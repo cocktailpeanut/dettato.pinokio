@@ -14,7 +14,11 @@ The launcher has install paths for macOS, Windows, and Linux. A clean install an
 4. Click **Play** to hear the transcription. Each instrument has its own row. Melodic bars show pitch and duration, and drum hits are grouped by sound. Click the time ruler or a track to seek. Use **Solo** or **Mute** in the track’s left-hand controls to change what you hear.
 5. To hear a track with another instrument, hover its name and click it. A menu lists all 128 General MIDI instruments, grouped by family. The instrument Dettato detected is marked “original”. After you change it, that track’s menu shows its original with a yellow ★, and a yellow “Original: …” note appears under the track name. The new instrument plays straight away, even during playback. Drum tracks keep their kit.
 6. To change how the whole preview sounds, click **Import soundfont** next to Play. Choose **Import from file…** and pick a SoundFont (`.sf2`, `.sf3`) or DLS bank from your computer. Dettato switches to it at once, even during playback. Imported soundfonts are kept in your browser, so they’re still listed after a reload. Pick one from the same menu to switch back and forth, or click × to remove it. **TimGM6mb** is the built-in font.
-7. Click **Export MIDI** in the toolbar to save the full transcription for your music software. Playback uses the notes in that same file. The exported file uses the instruments you picked, and each changed track is renamed after its new instrument. Mute, Solo and the soundfont apply only to the preview.
+7. Click **Export** in the toolbar and choose a format:
+   - **Export as MIDI** saves the full transcription for your music software. Playback uses the notes in that same file. The exported file uses the instruments you picked, and each changed track is renamed after its new instrument.
+   - **Render as .mp3** or **Render as .wav** turns that same MIDI file into a music file, played with the soundfont you selected and the instruments you picked. Rendering runs on your computer and takes about a second for a three-minute song; the button shows its progress, and **Cancel rendering** in the same menu stops it.
+
+   Mute and Solo apply only to the preview: every export contains all tracks.
 
 Supported audio formats include WAV, MP3, FLAC, OGG, M4A, AIFF, AIF, and Opus. You can also upload **MP4, MOV, MKV, and WebM** videos. Dettato extracts the default audio track, or the first audio track when the video has no default. Drum detection runs when the selected audio was recorded at 40 kHz or higher.
 
@@ -94,4 +98,13 @@ from pathlib import Path
 result = json.loads(Path("result.json").read_text())
 Path("recording.mid").write_bytes(base64.b64decode(result["midi_base64"]))
 PY
+```
+
+### Encode a WAV to MP3
+
+`POST /api/encode/mp3` takes a WAV file as the raw request body and returns it encoded as an MP3 (`audio/mpeg`, LAME VBR quality 2). Dettato's **Render as .mp3** uses it, because browsers can't encode MP3 themselves. A body that isn't a WAV returns HTTP 400.
+
+```sh
+curl --fail-with-body --silent --show-error \
+  -H 'Content-Type: audio/wav' --data-binary @song.wav "$APP_URL/api/encode/mp3" -o song.mp3
 ```

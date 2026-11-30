@@ -126,8 +126,8 @@ h3, p, ul { margin: 0; }
 #preview-position { font-size: 15px; font-weight: 600; color: var(--ink); }
 .clock-divider { color: var(--edge); }
 .session-tools { justify-content: flex-end; gap: 12px; }
-#download { border-color: var(--rule); }
-#download[href] { border-color: var(--edge); }
+#export-button { border-color: var(--edge); }
+#export-button:disabled { border-color: var(--rule); }
 .theme-picker { border-left: 1px solid var(--rule); padding-left: 9px; gap: 2px; }
 .theme-picker button { width: 29px; height: 29px; color: var(--muted); }
 .theme-picker svg { width: 15px; height: 15px; }
@@ -292,7 +292,7 @@ h3, p, ul { margin: 0; }
 @media (max-width: 359px) {
   .toolbar { gap: 4px; }
   #play-preview:not([aria-busy]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #download { font-size: 12px; gap: 3px; padding-inline: 5px; }
+  #export-button { font-size: 12px; gap: 3px; padding-inline: 5px; }
   .theme-picker { border: 0; padding: 0; }
   .theme-picker button { width: 24px; }
 }
@@ -359,3 +359,26 @@ h3, p, ul { margin: 0; }
 @media (max-width: 1150px) {
   #soundfont-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* Export menu: the MIDI file plus audio renders of it. */
+.export-menu { position: relative; flex: none; }
+#export-button[aria-expanded="true"] { background: var(--hover); }
+#export-button[aria-busy] { color: var(--accent); font-variant-numeric: tabular-nums; }
+#export-button .chevron { width: 13px; height: 13px; margin-left: -2px; color: var(--muted); }
+#export-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 260px; padding: 5px;
+  display: flex; flex-direction: column; gap: 1px;
+  background: var(--toolbar); border: 1px solid var(--edge); border-radius: 6px; box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
+#export-list [role="menuitem"] {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 6px 8px;
+  border: 0; border-radius: 4px; background: transparent; color: var(--ink); text-align: left; text-decoration: none;
+  font: inherit; cursor: pointer;
+}
+#export-list [role="menuitem"]:hover, #export-list [role="menuitem"]:focus { background: var(--hover); outline: none; }
+#export-list [role="menuitem"]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+#export-list [role="menuitem"][aria-disabled="true"] { color: var(--disabled); cursor: default; }
+#export-list [role="menuitem"][aria-disabled="true"]:hover { background: transparent; }
+#export-list #export-cancel { margin-top: 3px; border-top: 1px solid var(--rule); border-radius: 0 0 4px 4px; }
+.export-label { font-size: 13px; font-weight: 600; }
+.export-detail { font-size: 11px; color: var(--muted); }
+[aria-disabled="true"] .export-detail { color: var(--disabled); }
