@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import mimetypes
 import os
 import subprocess
 import tempfile
@@ -18,6 +19,9 @@ from werkzeug.exceptions import HTTPException, ServiceUnavailable, Unprocessable
 
 from progress import transcribe_with_progress
 
+# On Windows, mimetypes reads the registry, where .js is often mapped to text/plain.
+# Browsers refuse to run module scripts and workers served that way, so pin the type.
+mimetypes.add_type("text/javascript", ".js")
 
 app = Flask(__name__)
 inference_lock = threading.Lock()
