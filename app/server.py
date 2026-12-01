@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import mimetypes
 import os
 import subprocess
 import tempfile
@@ -18,6 +19,9 @@ from werkzeug.exceptions import HTTPException, ServiceUnavailable, Unprocessable
 
 from progress import transcribe_with_progress
 
+# On Windows, mimetypes reads the registry, where .js is often mapped to text/plain.
+# Browsers refuse to run module scripts and workers served that way, so pin the type.
+mimetypes.add_type("text/javascript", ".js")
 
 app = Flask(__name__)
 inference_lock = threading.Lock()
@@ -68,6 +72,24 @@ def soundfont():
     return send_from_directory(
         str(files("pretty_midi")), "TimGM6mb.sf2", mimetype="application/octet-stream"
     )
+
+
+@app.post("/api/encode/mp3")
+def encode_mp3():
+    # The browser renders the preview to WAV; it can't encode MP3, so ffmpeg does that here.
+    wav = request.get_data(cache=False)
+    if len(wav) < 44 or wav[:4] != b"RIFF" or wav[8:12] != b"WAVE":
+        return jsonify(error="Send a WAV file to encode."), 400
+    with tempfile.TemporaryDirectory(prefix="dettato-mp3-") as folder:
+        source, target = Path(folder) / "render.wav", Path(folder) / "render.mp3"
+        source.write_bytes(wav)
+        try:
+            run_media_tool(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-f", "wav",
+                            "-i", str(source), "-codec:a", "libmp3lame", "-q:a", "2", str(target)])
+        except subprocess.CalledProcessError:
+            app.logger.exception("MP3 encoding failed")
+            return jsonify(error="The MP3 couldn’t be encoded. Try rendering a WAV instead."), 500
+        return app.response_class(target.read_bytes(), mimetype="audio/mpeg")
 
 
 @app.errorhandler(HTTPException)
