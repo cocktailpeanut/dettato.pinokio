@@ -9,6 +9,8 @@
   <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
+  <script src="/static/soundfont-menu.js" type="module"></script>
+  <script src="/static/export-menu.js" type="module"></script>
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -20,6 +22,8 @@
     <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="play-icon" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="soundfont-icon" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM8 5v8m4-8v8m4-8v8M6 13h4m4 0h4"/></symbol>
+    <symbol id="chevron-icon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
     <symbol id="import-icon" viewBox="0 0 24 24"><path d="M12 2v12m-4-4 4 4 4-4M3 13l2 7h14l2-7"/></symbol>
   </svg>
   <form id="transcriber" class="studio" aria-label="Dettato" data-state="empty">
@@ -36,16 +40,49 @@
         </div>
         <button id="submit" class="tool" type="submit" disabled><svg aria-hidden="true"><use href="#transcribe-icon"/></svg>Transcribe</button>
       </div>
-      <div class="transport" role="group" aria-label="Playback">
-        <button id="play-preview" class="tool" type="button" aria-label="Play MIDI preview" disabled>
-          <svg aria-hidden="true"><use href="#play-icon"/></svg><span>Play</span>
-        </button>
-        <span class="clock" aria-label="Playback time">
-          <span id="preview-position">0:00</span><span class="clock-divider" aria-hidden="true">/</span><span id="preview-duration">0:00</span>
-        </span>
+      <div class="center-tools">
+        <div class="transport" role="group" aria-label="Playback">
+          <button id="play-preview" class="tool" type="button" aria-label="Play MIDI preview" disabled>
+            <svg aria-hidden="true"><use href="#play-icon"/></svg><span>Play</span>
+          </button>
+          <span class="clock" aria-label="Playback time">
+            <span id="preview-position">0:00</span><span class="clock-divider" aria-hidden="true">/</span><span id="preview-duration">0:00</span>
+          </span>
+        </div>
+        <div class="soundfont-menu">
+          <button id="soundfont-button" class="tool" type="button" aria-expanded="false" aria-controls="soundfont-panel" aria-label="Import soundfont">
+            <svg aria-hidden="true"><use href="#soundfont-icon"/></svg><span>Import soundfont</span><svg class="chevron" aria-hidden="true"><use href="#chevron-icon"/></svg>
+          </button>
+          <div id="soundfont-panel" role="dialog" aria-labelledby="soundfont-heading" hidden>
+            <p id="soundfont-heading" class="panel-heading">Preview soundfont</p>
+            <fieldset id="soundfont-list" aria-labelledby="soundfont-heading"></fieldset>
+            <p id="soundfont-status" role="status"></p>
+            <input type="file" id="soundfont-file" hidden accept=".sf2,.sf3,.dls">
+            <button id="soundfont-import" class="tool" type="button"><svg aria-hidden="true"><use href="#import-icon"/></svg>Import from file…</button>
+            <p class="panel-note">SF2, SF3 or DLS. Changes how the preview sounds; the exported MIDI stays the same.</p>
+          </div>
+        </div>
       </div>
       <div class="session-tools">
-        <a id="download" class="tool" role="link" aria-disabled="true" download><svg aria-hidden="true"><use href="#download-icon"/></svg>Export MIDI</a>
+        <div class="export-menu">
+          <button id="export-button" class="tool" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="export-list" disabled>
+            <svg aria-hidden="true"><use href="#download-icon"/></svg><span>Export</span><svg class="chevron" aria-hidden="true"><use href="#chevron-icon"/></svg>
+          </button>
+          <div id="export-list" role="menu" aria-labelledby="export-button" hidden>
+            <a id="download" role="menuitem" tabindex="-1" aria-disabled="true" download>
+              <span class="export-label">Export as MIDI</span><span class="export-detail">Notes and instruments, for music software</span>
+            </a>
+            <button type="button" role="menuitem" tabindex="-1" data-format="mp3">
+              <span class="export-label">Render as .mp3</span><span class="export-detail">Audio with the current soundfont</span>
+            </button>
+            <button type="button" role="menuitem" tabindex="-1" data-format="wav">
+              <span class="export-label">Render as .wav</span><span class="export-detail">Lossless audio with the current soundfont</span>
+            </button>
+            <button type="button" role="menuitem" tabindex="-1" id="export-cancel" hidden>
+              <span class="export-label">Cancel rendering</span>
+            </button>
+          </div>
+        </div>
         <div class="theme-picker" role="group" aria-label="Color theme">
           <button id="light" type="button" aria-label="Light theme" title="Light theme" aria-pressed="false"><svg aria-hidden="true"><use href="#sun"/></svg></button>
           <button id="dark" type="button" aria-label="Dark theme" title="Dark theme" aria-pressed="false"><svg aria-hidden="true"><use href="#moon"/></svg></button>

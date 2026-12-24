@@ -17,7 +17,7 @@ function instrument(source, channel) {
   if (!track) {
     const isDrum = channel === 9;
     const name = source.name || (isDrum ? "Drums" : `Track ${source.number}`);
-    track = {name, program, isDrum, notes: []};
+    track = {name, program, isDrum, source: source.number - 1, channel, notes: []};
     source.instruments.set(key, track);
   }
   return track;

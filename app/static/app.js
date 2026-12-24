@@ -127,13 +127,35 @@ function showResult(data) {
 
 async function loadPreview(bytes, resultUrl, tracks) {
   try {
-    const [{readMidi}, {mountPlayer}] = await Promise.all([
-      import("./midi-reader.js"), import("./player-view.js")
+    const [{readMidi}, {mountPlayer}, {setInstruments}, {programNames}] = await Promise.all([
+      import("./midi-reader.js"), import("./player-view.js"), import("./midi-programs.js"), import("./gm-instruments.js")
     ]);
     if (midiUrl !== resultUrl) return;
     const song = readMidi(bytes);
     if (song.tracks.some(track => track.notes.length)) {
-      disposePlayer = mountPlayer(song);
+      const originals = song.tracks.map(({source, channel, program}) => ({source, channel, program}));
+      const perSource = new Map();
+      for (const {source} of originals) perSource.set(source, (perSource.get(source) || 0) + 1);
+      const picked = new Map();
+      disposePlayer = mountPlayer(song, {onInstrumentChange(index, program) {
+        const {source, channel, program: from} = originals[index];
+        if (program === from) picked.delete(index);
+        // Rename the exported track too, unless its MIDI track also holds other instruments.
+        else picked.set(index, {source, channel, from, to: program,
+          name: perSource.get(source) === 1 ? programNames[program] : undefined});
+        const message = byId("preview-error");
+        let exported;
+        try {
+          exported = picked.size ? setInstruments(bytes, [...picked.values()]) : bytes;
+        } catch {
+          message.textContent = "The new instrument plays in the preview, but couldn’t be saved to the exported MIDI.";
+          message.hidden = false;
+          return;
+        }
+        const url = URL.createObjectURL(new Blob([exported], {type: "audio/midi"}));
+        URL.revokeObjectURL(midiUrl);
+        midiUrl = download.href = url;
+      }});
       return;
     }
     throw new Error("The MIDI preview has no playable tracks.");
